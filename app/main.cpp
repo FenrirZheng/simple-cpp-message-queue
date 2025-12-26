@@ -1,5 +1,6 @@
 #include <iostream>
 #include <memory>
+#include "ConfigLoader.h"
 #include "DatabaseConnection.h"
 #include "Repository.h"
 
@@ -16,9 +17,10 @@ public:
 
 int main() {
     try {
+        auto config = ConfigLoader<DatabaseConfig>::load("../config.toml");
+
         auto dbConnection = std::make_shared<DatabaseConnection>(
-            "tcp://127.0.0.1:3306", "root", "root", "kh_love"
-        );
+            config.host, config.user, config.password, config.database);
 
         HealthCheckRepository healthRepo(dbConnection);
 
@@ -27,6 +29,9 @@ int main() {
             std::cout << "MySQL connection successful!" << std::endl;
         }
 
+    } catch (const toml::parse_error& e) {
+        std::cerr << "Config Error: " << e.what() << std::endl;
+        return 1;
     } catch (sql::SQLException &e) {
         std::cerr << "MySQL Error: " << e.what() << std::endl;
         std::cerr << "Error code: " << e.getErrorCode() << std::endl;
