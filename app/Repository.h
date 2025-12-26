@@ -23,13 +23,13 @@ public:
     virtual ~BaseRepository() = default;
 
 protected:
-    std::unique_ptr<sql::ResultSet> executeQuery(const std::string& query) {
+    [[nodiscard]] std::unique_ptr<sql::ResultSet> executeQuery(const std::string& query) const {
         auto conn = dbConnection_->getConnection();
         std::unique_ptr<sql::Statement> stmt(conn->createStatement());
         return std::unique_ptr<sql::ResultSet>(stmt->executeQuery(query));
     }
 
-    int executeUpdate(const std::string& query) {
+    [[nodiscard]] int executeUpdate(const std::string& query) const {
         auto conn = dbConnection_->getConnection();
         std::unique_ptr<sql::Statement> stmt(conn->createStatement());
         return stmt->executeUpdate(query);

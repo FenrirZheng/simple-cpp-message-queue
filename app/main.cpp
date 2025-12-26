@@ -9,22 +9,21 @@ public:
     explicit HealthCheckRepository(std::shared_ptr<DatabaseConnection> dbConnection)
         : BaseRepository(std::move(dbConnection)) {}
 
-    bool checkConnection() {
-        auto result = executeQuery("SELECT 1");
+    [[nodiscard]] bool checkConnection() const {
+        const auto result = executeQuery("SELECT 1");
         return result->next() && result->getInt(1) == 1;
     }
 };
 
 int main() {
     try {
-        auto config = ConfigLoader<DatabaseConfig>::load("../config.toml");
+        auto
+        [host, user, password, database] = ConfigLoader<DatabaseConfig>::load("../config.toml");
 
-        auto dbConnection = std::make_shared<DatabaseConnection>(
-            config.host, config.user, config.password, config.database);
+        const auto dbConnection = std::make_shared<DatabaseConnection>(
+            host, user, password, database);
 
-        HealthCheckRepository healthRepo(dbConnection);
-
-        if (healthRepo.checkConnection()) {
+        if (const HealthCheckRepository healthRepo(dbConnection); healthRepo.checkConnection()) {
             std::cout << "Query result: 1" << std::endl;
             std::cout << "MySQL connection successful!" << std::endl;
         }

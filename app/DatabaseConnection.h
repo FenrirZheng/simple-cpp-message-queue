@@ -2,18 +2,19 @@
 
 #include <memory>
 #include <string>
+#include <utility>
 #include <mysql_driver.h>
 #include <mysql_connection.h>
 
 class DatabaseConnection {
 public:
-    DatabaseConnection(const std::string& host, const std::string& user, const std::string& password,
-                       const std::string& database = "")
-        : host_(host), user_(user), password_(password), database_(database) {
+    DatabaseConnection(std::string  host, std::string  user, std::string  password,
+                       std::string  database = "")
+        : host_(std::move(host)), user_(std::move(user)), password_(std::move(password)), database_(std::move(database)) {
         driver_ = sql::mysql::get_mysql_driver_instance();
     }
 
-    std::unique_ptr<sql::Connection> getConnection() {
+    [[nodiscard]] std::unique_ptr<sql::Connection> getConnection() const {
         auto conn = std::unique_ptr<sql::Connection>(
             driver_->connect(host_, user_, password_)
         );
